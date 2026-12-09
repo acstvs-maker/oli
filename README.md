@@ -1,13 +1,14 @@
 # Oli
 
-App de finanças pessoais para iPhone (PWA). Funciona sem internet e guarda os dados só no aparelho.
+App de finanças pessoais para iPhone (PWA). Funciona sem internet e guarda os dados só no aparelho. Segue sozinho o modo claro ou escuro do iPhone.
 
 ## Como o projeto está organizado
 
 | Arquivo | O que é |
 |---|---|
 | `index.html` | A página do app |
-| `styles.css` | Cores, fontes e layout |
+| `styles.css` | Cores, fontes e layout. Todas as cores ficam no topo, com a versão do modo escuro logo abaixo |
+
 | `js/app.js` | As telas e os botões |
 | `js/logic.js` | As regras: parcelas, quinzenas, totais, dicas, texto do WhatsApp |
 | `js/util.js` | Datas, meses e formato de dinheiro (R$ 1.234,56) |

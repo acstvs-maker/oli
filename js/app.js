@@ -47,7 +47,7 @@ function save() {
 const hidden = () => state?.settings.hideValues;
 /** Valor em reais para a tela (respeita "ocultar valores"). */
 const money = (c, opts) => (hidden() ? '<span class="hidden-val">•••••</span>' : formatBRL(c, opts));
-const catColor = (id) => categoryById(state, id)?.color || '#C9C6BF';
+const catColor = (id) => categoryById(state, id)?.color || 'var(--cat-fallback)';
 const catName = (id) => categoryById(state, id)?.name || 'Sem categoria';
 const isStandalone = () => window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 
@@ -299,16 +299,16 @@ function pageInicio() {
       <div class="big-label">Sobra de ${monthLong(m)}</div>
       <div class="big num ${t.sobra >= 0 ? 'pos' : 'neg'}">${money(t.sobra)}</div>
       <div class="meter" aria-hidden="true">
-        <span style="width:${pct(t.fixos)}%;background:#7DBFB7"></span>
-        <span style="width:${pct(t.cartoes)}%;background:#B9A6DA"></span>
-        <span style="width:${pct(t.reserva)}%;background:#F1C27D"></span>
+        <span class="c-fixos" style="width:${pct(t.fixos)}%"></span>
+        <span class="c-cartoes" style="width:${pct(t.cartoes)}%"></span>
+        <span class="c-reserva" style="width:${pct(t.reserva)}%"></span>
       </div>
       <div class="meter-legend"><span>${Math.round(t.comprometidoPct * 100)}% da renda comprometida</span><span>${money(t.pago)} pagos</span></div>
       <div class="hero-rows">
         <button type="button" class="hero-row" data-action="edit-salary"><span class="k">${icon('wallet', 18)} Entradas</span><span class="v">${money(t.entradas)}</span></button>
-        <button type="button" class="hero-row" data-action="tab" data-tab="lancamentos"><span class="k"><span class="dot" style="background:#7DBFB7"></span> Fixos</span><span class="v">${money(-t.fixos)}</span></button>
-        <button type="button" class="hero-row" data-action="tab" data-tab="pessoas"><span class="k"><span class="dot" style="background:#B9A6DA"></span> Cartões</span><span class="v">${money(-t.cartoes)}</span></button>
-        <button type="button" class="hero-row" data-action="tab" data-tab="metas"><span class="k"><span class="dot" style="background:#F1C27D"></span> Reserva</span><span class="v">${money(-t.reserva)}</span></button>
+        <button type="button" class="hero-row" data-action="tab" data-tab="lancamentos"><span class="k"><span class="dot c-fixos"></span> Fixos</span><span class="v">${money(-t.fixos)}</span></button>
+        <button type="button" class="hero-row" data-action="tab" data-tab="pessoas"><span class="k"><span class="dot c-cartoes"></span> Cartões</span><span class="v">${money(-t.cartoes)}</span></button>
+        <button type="button" class="hero-row" data-action="tab" data-tab="metas"><span class="k"><span class="dot c-reserva"></span> Reserva</span><span class="v">${money(-t.reserva)}</span></button>
       </div>
     </div>`;
 
@@ -519,7 +519,7 @@ function pageMetas() {
     <div class="card flush">${thisMonth.map((c) => {
       const g = state.goals.find((x) => x.id === c.goalId);
       return `<button type="button" class="row static" style="width:100%" data-action="del-aporte" data-id="${c.id}"><div class="body">
-        <span class="dot" style="background:${g?.color || '#ccc'}"></span>
+        <span class="dot" style="background:${g?.color || 'var(--cat-fallback)'}"></span>
         <div class="txt"><div class="title">${esc(g?.name || 'Objetivo')}</div><div class="sub">${c.quinzena || 2}ª quinzena</div></div>
         <div class="amt">${money(c.amount)}</div></div></button>`;
     }).join('')}</div>` : '';
@@ -605,12 +605,12 @@ function pageProjecao() {
     const hUsed = scale(Math.min(used, r.entradas));
     const hSobra = scale(Math.max(0, r.sobra));
     const hOver = scale(Math.max(0, -r.sobra));
-    bars += `<rect x="${x}" y="${base - hUsed}" width="${barW}" height="${hUsed}" rx="3" fill="#E1DCD2"/>`;
-    if (hSobra > 0) bars += `<rect x="${x}" y="${base - hUsed - hSobra}" width="${barW}" height="${hSobra}" rx="3" fill="#23A094"/>`;
-    if (hOver > 0) bars += `<rect x="${x}" y="${base - hUsed - hOver}" width="${barW}" height="${hOver}" rx="3" fill="#D2584D"/>`;
+    bars += `<rect x="${x}" y="${base - hUsed}" width="${barW}" height="${hUsed}" rx="3" class="ch-used"/>`;
+    if (hSobra > 0) bars += `<rect x="${x}" y="${base - hUsed - hSobra}" width="${barW}" height="${hSobra}" rx="3" class="ch-sobra"/>`;
+    if (hOver > 0) bars += `<rect x="${x}" y="${base - hUsed - hOver}" width="${barW}" height="${hOver}" rx="3" class="ch-falta"/>`;
     const labelY = base - hUsed - Math.max(hSobra, hOver) - 5;
-    if (!hidden()) bars += `<text x="${x + barW / 2}" y="${labelY}" text-anchor="middle" font-size="9.5" font-weight="650" fill="${r.sobra >= 0 ? '#157A70' : '#D2584D'}">${shortMoney(r.sobra)}</text>`;
-    bars += `<text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#8A8F8A">${monthLabel(r.month).split('/')[0]}</text>`;
+    if (!hidden()) bars += `<text x="${x + barW / 2}" y="${labelY}" text-anchor="middle" font-size="9.5" font-weight="650" class="${r.sobra >= 0 ? 'ch-pos' : 'ch-neg'}">${shortMoney(r.sobra)}</text>`;
+    bars += `<text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle" font-size="10" class="ch-label">${monthLabel(r.month).split('/')[0]}</text>`;
   });
   const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sobra prevista nos próximos 12 meses">${bars}</svg>`;
   const table = `<table class="table"><thead><tr><th>Mês</th><th>Comprometido</th><th>Sobra</th></tr></thead><tbody>
@@ -619,7 +619,8 @@ function pageProjecao() {
   return `<div class="card chart" style="margin-top:8px">
       <div class="big-label muted small" style="font-weight:600">Próximos 12 meses a partir de ${monthLabel(ui.month)}</div>
       ${svg}
-      <div class="legend"><span><span class="dot" style="background:#23A094"></span>Sobra</span><span><span class="dot" style="background:#E1DCD2"></span>Comprometido</span><span><span class="dot" style="background:#D2584D"></span>Falta</span></div>
+      <div class="legend"><span><span class="dot c-accent"></span>Sobra</span><span><span class="dot c-used"></span>Comprometido</span><span><span class="dot c-neg"></span>Falta</span>
+</div>
     </div>
     <div class="card" style="margin-top:14px">${table}</div>`;
 }
@@ -1590,7 +1591,7 @@ const ACTIONS = {
   'edit-salary': () => openSalarySheet(),
   'set-salary-default': () => openSalaryDefaultSheet(),
   'set-name': () => valueSheet({
-    title: 'Seu nome', label: 'Como a Oli te chama', value: state.settings.userName, placeholder: 'Ex.: Ana',
+    title: 'Seu nome', label: 'Como a Oli te chama', value: state.settings.userName, placeholder: 'Ex.: Maria',
     onSave: (v) => { state.settings.userName = v.trim(); save(); },
   }),
   'add-aporte': () => openAporteSheet(),

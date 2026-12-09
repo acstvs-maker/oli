@@ -1,7 +1,8 @@
 // Service worker do Oli: guarda os arquivos do app para funcionar sem internet.
 // Estratégia: tenta a rede primeiro (para pegar atualizações) e usa o cache
 // se estiver sem internet ou se a rede demorar.
-const CACHE = 'oli-v1';
+const CACHE = 'oli-v2';
+
 const ARQUIVOS = [
   './',
   './index.html',

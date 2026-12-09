@@ -279,7 +279,8 @@ export function categoryTotals(state, m, today = new Date()) {
     out.push({
       id,
       name: cat?.name || 'Sem categoria',
-      color: cat?.color || '#C9C6BF',
+      color: cat?.color || 'var(--cat-fallback)',
+
       budget: cat?.budget || null,
       total,
     });
