@@ -24,7 +24,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Apaga só caches antigos do próprio Oli; nunca os de outros apps do mesmo domínio (ex.: Nana).
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('oli-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
